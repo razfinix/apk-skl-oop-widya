@@ -1,0 +1,14 @@
+CREATE DATABASE IF NOT EXISTS sklwidya_paket4 CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE sklwidya_paket4;
+CREATE TABLE users(iduser INT AUTO_INCREMENT PRIMARY KEY,nama VARCHAR(100) NOT NULL,username VARCHAR(50) NOT NULL UNIQUE,password VARCHAR(255) NOT NULL,role ENUM('admin','petugas','siswa') NOT NULL DEFAULT 'petugas',aktif TINYINT(1) NOT NULL DEFAULT 1) ENGINE=InnoDB;
+CREATE TABLE jurusan(idjurusan INT AUTO_INCREMENT PRIMARY KEY,namajurusan VARCHAR(100) NOT NULL) ENGINE=InnoDB;
+CREATE TABLE kelas(idkelas INT AUTO_INCREMENT PRIMARY KEY,namakelas VARCHAR(50) NOT NULL) ENGINE=InnoDB;
+CREATE TABLE siswa(idsiswa INT AUTO_INCREMENT PRIMARY KEY,nisn VARCHAR(30) NOT NULL UNIQUE,nama VARCHAR(120) NOT NULL,tempat_lahir VARCHAR(80),tanggal_lahir DATE,jenis_kelamin ENUM('L','P') DEFAULT 'L',alamat TEXT,idkelas INT,idjurusan INT,tahun_lulus YEAR NOT NULL,status_lulus ENUM('LULUS','TIDAK LULUS','BELUM DITETAPKAN') NOT NULL DEFAULT 'BELUM DITETAPKAN',FOREIGN KEY(idkelas) REFERENCES kelas(idkelas) ON UPDATE CASCADE ON DELETE SET NULL,FOREIGN KEY(idjurusan) REFERENCES jurusan(idjurusan) ON UPDATE CASCADE ON DELETE SET NULL) ENGINE=InnoDB;
+CREATE TABLE mapel(idmapel INT AUTO_INCREMENT PRIMARY KEY,namamapel VARCHAR(100) NOT NULL) ENGINE=InnoDB;
+CREATE TABLE nilai(idnilai INT AUTO_INCREMENT PRIMARY KEY,idsiswa INT NOT NULL,idmapel INT NOT NULL,nilai DECIMAL(5,2) NOT NULL DEFAULT 0,UNIQUE KEY unik_nilai(idsiswa,idmapel),FOREIGN KEY(idsiswa) REFERENCES siswa(idsiswa) ON DELETE CASCADE,FOREIGN KEY(idmapel) REFERENCES mapel(idmapel) ON DELETE CASCADE) ENGINE=InnoDB;
+CREATE TABLE pengaturanskl(idpengaturan INT PRIMARY KEY,nama_sekolah VARCHAR(150) NOT NULL,alamat_sekolah TEXT,kepala_sekolah VARCHAR(120),nip_kepala VARCHAR(50),kota VARCHAR(80),tanggal_pengumuman DATE,nilai_minimal DECIMAL(5,2) DEFAULT 75,tahun_pelajaran VARCHAR(20)) ENGINE=InnoDB;
+CREATE TABLE skl(idskl INT AUTO_INCREMENT PRIMARY KEY,idsiswa INT NOT NULL UNIQUE,nomor_skl VARCHAR(100) NOT NULL UNIQUE,tanggal_terbit DATE NOT NULL,FOREIGN KEY(idsiswa) REFERENCES siswa(idsiswa) ON DELETE CASCADE) ENGINE=InnoDB;
+INSERT INTO jurusan(namajurusan) VALUES('Rekayasa Perangkat Lunak'),('Teknik Komputer dan Jaringan'),('Akuntansi');
+INSERT INTO kelas(namakelas) VALUES('XII RPL 1'),('XII RPL 2'),('XII TKJ 1'),('XII AKL 1');
+INSERT INTO mapel(namamapel) VALUES('Bahasa Indonesia'),('Bahasa Inggris'),('Matematika'),('Pendidikan Agama'),('Produktif Kejuruan');
+INSERT INTO pengaturanskl(idpengaturan,nama_sekolah,alamat_sekolah,kepala_sekolah,nip_kepala,kota,tanggal_pengumuman,nilai_minimal,tahun_pelajaran) VALUES(1,'SMK WIDYA NUSANTARA','Alamat sekolah belum diatur','Nama Kepala Sekolah','-','Medan',CURDATE(),75,'2026/2027');

@@ -1,0 +1,1 @@
+</main><footer class="footer">Aplikasi Surat Keterangan Lulus · SKL Widya · OOP MVC</footer></body></html>

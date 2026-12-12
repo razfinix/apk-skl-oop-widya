@@ -1,0 +1,15 @@
+<?php
+namespace App\Controllers;
+use App\Models\Siswa;use App\Models\Akademik;use App\Models\Surat;use App\Models\User;
+class SiswaController {
+    private Siswa $model;private Akademik $akademik;private Surat $surat;private User $users;
+    public function __construct(Siswa $model,Akademik $akademik,Surat $surat,User $users){$this->model=$model;$this->akademik=$akademik;$this->surat=$surat;$this->users=$users;}
+    public function index(): void {requireRole(['admin','petugas']);$rows=$this->model->all($_GET['q']??'');$judul='Data Siswa';$zona='user';require VIEW_PATH.'Siswa/index.php';}
+    public function create(): void {requireRole(['admin','petugas']);$siswa=null;$kelas=$this->akademik->kelas();$jurusan=$this->akademik->jurusan();$judul='Tambah Siswa';$zona='user';require VIEW_PATH.'Siswa/form.php';}
+    public function store(): void {requireRole(['admin','petugas']);requirePost();verifyCsrfToken($_POST['csrf_token']??'');$d=$this->input();if($this->model->save($d)){if(!$this->users->findByUsername($d['nisn'])){$this->users->create($d['nama'],$d['nisn'],$d['nisn'],'siswa');}setFlash('success','Data siswa berhasil ditambahkan. Akun siswa dibuat dengan username dan password awal = NISN.');}else setFlash('danger','Data siswa gagal disimpan.');header('Location: index.php?module=siswa');exit;}
+    public function edit(): void {requireRole(['admin','petugas']);$siswa=$this->model->get((int)($_GET['id']??0));if(!$siswa){http_response_code(404);exit('Data siswa tidak ditemukan');}$kelas=$this->akademik->kelas();$jurusan=$this->akademik->jurusan();$judul='Edit Siswa';$zona='user';require VIEW_PATH.'Siswa/form.php';}
+    public function update(): void {requireRole(['admin','petugas']);requirePost();verifyCsrfToken($_POST['csrf_token']??'');$id=(int)$_POST['idsiswa'];$ok=$this->model->save($this->input(),$id);setFlash($ok?'success':'danger',$ok?'Data siswa diperbarui.':'Gagal memperbarui siswa.');header('Location: index.php?module=siswa');exit;}
+    public function delete(): void {requireRole(['admin']);requirePost();verifyCsrfToken($_POST['csrf_token']??'');$ok=$this->model->delete((int)$_POST['idsiswa']);setFlash($ok?'success':'danger',$ok?'Data siswa dihapus.':'Data siswa gagal dihapus.');header('Location: index.php?module=siswa');exit;}
+    public function portal(): void {requireRole(['siswa']);$siswa=$this->model->byNisn($_SESSION['auth']['username']);if(!$siswa){exit('Profil siswa tidak ditemukan.');}$nilai=$this->akademik->nilai((int)$siswa['idsiswa']);$surat=$this->surat->getBySiswa((int)$siswa['idsiswa']);$judul='Portal Siswa';require VIEW_PATH.'Siswa/portal.php';}
+    private function input(): array {return ['nisn'=>trim($_POST['nisn']??''),'nama'=>trim($_POST['nama']??''),'tempat_lahir'=>trim($_POST['tempat_lahir']??''),'tanggal_lahir'=>$_POST['tanggal_lahir']?:null,'jenis_kelamin'=>$_POST['jenis_kelamin']??'L','alamat'=>trim($_POST['alamat']??''),'idkelas'=>(int)($_POST['idkelas']??0),'idjurusan'=>(int)($_POST['idjurusan']??0),'tahun_lulus'=>(int)($_POST['tahun_lulus']??date('Y'))];}
+}
